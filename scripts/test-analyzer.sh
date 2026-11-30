@@ -25,16 +25,13 @@ fi
 echo "🎯 Setting kubectl context to test cluster..."
 kubectl config use-context "kind-${CLUSTER_NAME}"
 
-# Build the analyzer if not exists
-if [ ! -f "${REPO_ROOT}/bin/analyzer" ]; then
-    echo "🔨 Building analyzer..."
-    cd "${REPO_ROOT}"
-    go build -o bin/analyzer cmd/analyzer/main.go
-fi
+# Build the complete command package, including scan and inventory subcommands.
+echo "🔨 Building analyzer..."
+(cd "${REPO_ROOT}" && go build -o bin/analyzer ./cmd/analyzer)
 
 # Show current cluster state
 echo "📊 Current cluster state:"
-echo "Cluster version: $(kubectl version --short --client=false | grep Server)"
+kubectl version
 echo "Ingress controller pods:"
 kubectl get pods -n ingress-nginx | grep controller || echo "  No ingress-nginx pods found"
 echo "Ingress resources:"
@@ -44,8 +41,10 @@ echo ""
 echo "🔍 Running migration analysis..."
 echo "=========================================="
 
-# Run the analyzer
-"${REPO_ROOT}/bin/analyzer" scan
+# Use a fresh directory so a stale report cannot satisfy this test.
+mkdir -p "${REPO_ROOT}/reports"
+REPORT_DIR="$(mktemp -d "${REPO_ROOT}/reports/e2e.XXXXXX")"
+"${REPO_ROOT}/bin/analyzer" scan --output "${REPORT_DIR}"
 
 echo ""
 echo "=========================================="
@@ -53,8 +52,14 @@ echo "✅ Analysis complete!"
 echo ""
 
 # Show the generated report
-LATEST_REPORT=$(ls -t "${REPO_ROOT}/reports/"migration-report-*.md 2>/dev/null | head -n1)
-if [ -n "$LATEST_REPORT" ]; then
+LATEST_REPORT=$(ls -t "${REPORT_DIR}/"migration-report-*.md 2>/dev/null | head -n1)
+if [ -n "$LATEST_REPORT" ] && [ -s "$LATEST_REPORT" ]; then
+    for ingress in simple-echo api-with-auth legacy-with-deprecated-annotation complex-routing; do
+        if ! grep -Fq "$ingress" "$LATEST_REPORT"; then
+            echo "❌ Report is missing expected ingress: $ingress"
+            exit 1
+        fi
+    done
     echo "📝 Latest report: $LATEST_REPORT"
     echo ""
     echo "📖 Report preview (first 50 lines):"
@@ -66,5 +71,6 @@ if [ -n "$LATEST_REPORT" ]; then
     echo "   cat '$LATEST_REPORT'"
     echo "   code '$LATEST_REPORT'"
 else
-    echo "❌ No report found in reports/ directory"
+    echo "❌ No nonempty report found in ${REPORT_DIR}"
+    exit 1
 fi

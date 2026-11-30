@@ -3,7 +3,7 @@ module ingress-migration-analyzer
 go 1.26.11
 
 require (
-	github.com/go-openapi/testify/v2 v2.6.0
+	github.com/go-openapi/testify/v2 v2.8.1
 	github.com/spf13/cobra v1.10.2
 	k8s.io/api v0.37.3
 	k8s.io/apimachinery v0.37.3

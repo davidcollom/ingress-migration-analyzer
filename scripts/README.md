@@ -60,9 +60,9 @@ Demonstrates all risk levels and migration scenarios:
   - `kubernetes.io/ingress.class: nginx` (instead of ingressClassName)
   - Triggers deprecation warnings
 
-#### ❌ HIGH RISK (optional)
+#### ❌ HIGH RISK (offline fixture)
 
-- **high-risk-admin**: Server snippets (may be blocked by security policies)
+- **high-risk-admin**: `testdata/high-risk-ingress.yaml` is analyzed by `TestHighRiskIngressFixture` without being deployed. The live cluster keeps its default annotation admission policy.
   - `nginx.ingress.kubernetes.io/server-snippet`
   - `nginx.ingress.kubernetes.io/configuration-snippet`
 

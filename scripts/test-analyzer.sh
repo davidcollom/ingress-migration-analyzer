@@ -10,6 +10,10 @@ REPO_ROOT="$(dirname "$SCRIPT_DIR")"
 
 echo "🧪 Testing Ingress-NGINX Migration Analyzer"
 
+# Exercise dangerous annotations from a local fixture without admitting them.
+echo "🔍 Checking high-risk fixture analysis..."
+(cd "${REPO_ROOT}" && go test ./pkg/analyze -run '^TestHighRiskIngressFixture$' -count=1)
+
 # Check if test cluster exists
 if ! kind get clusters | grep -q "^${CLUSTER_NAME}$"; then
     echo "❌ Test cluster '${CLUSTER_NAME}' not found. Please run:"

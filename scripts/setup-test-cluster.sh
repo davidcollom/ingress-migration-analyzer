@@ -46,13 +46,9 @@ kubectl cluster-info --context "kind-${CLUSTER_NAME}"
 echo "⏳ Waiting for cluster to be ready..."
 kubectl wait --for=condition=Ready nodes --all --timeout=60s
 
-# Install ingress-nginx controller with snippets enabled
+# Install ingress-nginx with its default annotation admission policy
 echo "📦 Installing ingress-nginx controller..."
 kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/main/deploy/static/provider/kind/deploy.yaml
-
-# Enable snippet annotations for testing (wait for deployment first)
-echo "⚙️  Enabling snippet annotations for testing..."
-kubectl patch configmap ingress-nginx-controller -n ingress-nginx --patch='{"data":{"allow-snippet-annotations":"true"}}' || true
 
 # Wait for ingress-nginx to be ready
 echo "⏳ Waiting for ingress-nginx controller to be ready..."

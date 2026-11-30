@@ -31,9 +31,9 @@ spec:
     spec:
       containers:
         - name: echo
-          image: nginx:1.21-alpine
+          image: nginx/nginx-unprivileged:1.30.8-alpine@sha256:00dd7b9d89a7683b2681184cbaa9535aa98d93d3a138ddd9ad323a16f000e35c
           ports:
-            - containerPort: 80
+            - containerPort: 8080
           volumeMounts:
             - name: html
               mountPath: /usr/share/nginx/html
@@ -63,7 +63,7 @@ spec:
     app: echo-app
   ports:
     - port: 80
-      targetPort: 80
+      targetPort: 8080
   type: ClusterIP
 
 ---
@@ -96,9 +96,9 @@ spec:
     spec:
       containers:
         - name: api
-          image: nginx:1.21-alpine
+          image: nginx/nginx-unprivileged:1.30.8-alpine@sha256:00dd7b9d89a7683b2681184cbaa9535aa98d93d3a138ddd9ad323a16f000e35c
           ports:
-            - containerPort: 80
+            - containerPort: 8080
           volumeMounts:
             - name: html
               mountPath: /usr/share/nginx/html
@@ -128,7 +128,7 @@ spec:
     app: api-app
   ports:
     - port: 80
-      targetPort: 80
+      targetPort: 8080
   type: ClusterIP
 
 ---
@@ -161,9 +161,9 @@ spec:
     spec:
       containers:
         - name: admin
-          image: nginx:1.21-alpine
+          image: nginx/nginx-unprivileged:1.30.8-alpine@sha256:00dd7b9d89a7683b2681184cbaa9535aa98d93d3a138ddd9ad323a16f000e35c
           ports:
-            - containerPort: 80
+            - containerPort: 8080
           volumeMounts:
             - name: html
               mountPath: /usr/share/nginx/html
@@ -193,7 +193,7 @@ spec:
     app: admin-app
   ports:
     - port: 8080
-      targetPort: 80
+      targetPort: 8080
   type: ClusterIP
 
 ---
@@ -226,9 +226,9 @@ spec:
     spec:
       containers:
         - name: legacy
-          image: nginx:1.21-alpine
+          image: nginx/nginx-unprivileged:1.30.8-alpine@sha256:00dd7b9d89a7683b2681184cbaa9535aa98d93d3a138ddd9ad323a16f000e35c
           ports:
-            - containerPort: 80
+            - containerPort: 8080
           volumeMounts:
             - name: html
               mountPath: /usr/share/nginx/html
@@ -257,5 +257,5 @@ spec:
     app: legacy-app
   ports:
     - port: 80
-      targetPort: 80
+      targetPort: 8080
   type: ClusterIP

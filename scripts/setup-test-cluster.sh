@@ -9,6 +9,20 @@ CLUSTER_NAME="ingress-analyzer-test"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(dirname "$SCRIPT_DIR")"
 
+# Preserve failures and expose pod admission, startup, and image-pull errors.
+report_setup_failure() {
+    local setup_status="$1"
+    if [ "$setup_status" -eq 0 ]; then
+        return 0
+    fi
+    echo "❌ Test cluster setup failed; collecting pod and event diagnostics..."
+    kubectl --context="kind-${CLUSTER_NAME}" --request-timeout=15s get pods --all-namespaces -o wide || true
+    kubectl --context="kind-${CLUSTER_NAME}" --request-timeout=15s describe pods --all-namespaces || true
+    kubectl --context="kind-${CLUSTER_NAME}" --request-timeout=15s get events --all-namespaces --sort-by=.metadata.creationTimestamp || true
+    return "$setup_status"
+}
+trap 'report_setup_failure $?' EXIT
+
 echo "🚀 Setting up test cluster for Ingress-NGINX Migration Analyzer"
 
 # Function to check if command exists
@@ -46,13 +60,9 @@ kubectl cluster-info --context "kind-${CLUSTER_NAME}"
 echo "⏳ Waiting for cluster to be ready..."
 kubectl wait --for=condition=Ready nodes --all --timeout=60s
 
-# Install ingress-nginx controller with snippets enabled
+# Install ingress-nginx with its default annotation admission policy
 echo "📦 Installing ingress-nginx controller..."
 kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/main/deploy/static/provider/kind/deploy.yaml
-
-# Enable snippet annotations for testing (wait for deployment first)
-echo "⚙️  Enabling snippet annotations for testing..."
-kubectl patch configmap ingress-nginx-controller -n ingress-nginx --patch='{"data":{"allow-snippet-annotations":"true"}}' || true
 
 # Wait for ingress-nginx to be ready
 echo "⏳ Waiting for ingress-nginx controller to be ready..."
